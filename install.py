@@ -15,6 +15,7 @@ except ImportError:
         PackageNotFoundError = Exception  # Заглушка для совместимости
 
 from tqdm import tqdm
+import urllib.error
 import urllib.request
 from packaging import version as pv
 try:
@@ -63,10 +64,16 @@ def is_installed (
         return False
     
 def download(url, path, name):
-    request = urllib.request.urlopen(url)
-    total = int(request.headers.get('Content-Length', 0))
-    with tqdm(total=total, desc=f'[ReActor] Downloading {name} to {path}', unit='B', unit_scale=True, unit_divisor=1024) as progress:
-        urllib.request.urlretrieve(url, path, reporthook=lambda count, block_size, total_size: progress.update(block_size))
+    try:
+        with urllib.request.urlopen(url, timeout=10) as request:
+            total = int(request.headers.get('Content-Length', 0))
+            with tqdm(total=total, desc=f'[ReActor] Downloading {name} to {path}', unit='B', unit_scale=True, unit_divisor=1024) as progress:
+                with open(path, 'wb') as out_file:
+                    while chunk := request.read(8192):
+                        out_file.write(chunk)
+                        progress.update(len(chunk))
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        print(f"[ReActor] Network error, skipping download of {name}: {e}")
 
 if not os.path.exists(models_dir_path):
     os.makedirs(models_dir_path)
