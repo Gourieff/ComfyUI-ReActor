@@ -143,13 +143,27 @@ def download(url, path, name):
     try:
         with urllib.request.urlopen(url, timeout=10) as request:
             total = int(request.headers.get('Content-Length', 0))
-            with tqdm(total=total, desc=f'[ReActor] Downloading {name} to {path}', unit='B', unit_scale=True, unit_divisor=1024) as progress:
+            with tqdm(
+                total=total,
+                desc=f'[ReActor] Downloading {name} to {path}',
+                unit='B',
+                unit_scale=True,
+                unit_divisor=1024,
+            ) as progress:
                 with open(path, 'wb') as out_file:
                     while chunk := request.read(8192):
                         out_file.write(chunk)
                         progress.update(len(chunk))
     except (urllib.error.URLError, TimeoutError, OSError) as e:
-        print(f"[ReActor] Network error, skipping download of {name}: {e}")
+        print(f'[ReActor] Network error, skipping download of {name}: {e}')
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+            except OSError as remove_err:
+                print(
+                    f'[ReActor] Failed to remove partial file {path}:'
+                    f' {remove_err}'
+                )
 
 
 def move_path(old_path, new_path):
