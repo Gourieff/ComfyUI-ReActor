@@ -354,6 +354,7 @@ def swap_face(
                 face_swapper = getFaceSwapModel(model_path)
 
                 source_face_idx = 0
+                boost_model_cache = {}
 
                 # 2. Идем по целевым лицам
                 for face_num in faces_index:
@@ -368,7 +369,7 @@ def swap_face(
                         if face_boost_enabled and "hyperswap" not in model:
                             logger.status(f"Face Boost is enabled (inswapper/reswapper only)")
                             bgr_fake, M = face_swapper.get(result, target_face, source_face_to_use, paste_back=False)
-                            bgr_fake, scale = restorer.get_restored_face(bgr_fake, face_restore_model, face_restore_visibility, codeformer_weight, interpolation)
+                            bgr_fake, scale = restorer.get_restored_face(bgr_fake, face_restore_model, face_restore_visibility, codeformer_weight, interpolation, face_restore_model_cache=boost_model_cache)
                             M *= scale
                             result = swapper.in_swap(result, bgr_fake, M)
                         else:
@@ -387,6 +388,7 @@ def swap_face(
                     else:
                         logger.info(f"No target face found for {face_num}")
 
+                boost_model_cache.clear()
                 result_image = Image.fromarray(cv2.cvtColor(result, cv2.COLOR_BGR2RGB))
 
         else:
@@ -535,6 +537,7 @@ def swap_face_many(
                 face_swapper = getFaceSwapModel(model_path)
 
                 source_face_idx = 0
+                boost_model_cache = {}
                 pbar = progress_bar(len(target_imgs))
                 logger.status(f"Swapping...")
 
@@ -551,7 +554,7 @@ def swap_face_many(
                             result = target_img
                             if face_boost_enabled and "hyperswap" not in model:
                                 bgr_fake, M = face_swapper.get(target_img, target_face_single, source_face_to_use, paste_back=False)
-                                bgr_fake, scale = restorer.get_restored_face(bgr_fake, face_restore_model, face_restore_visibility, codeformer_weight, interpolation)
+                                bgr_fake, scale = restorer.get_restored_face(bgr_fake, face_restore_model, face_restore_visibility, codeformer_weight, interpolation, face_restore_model_cache=boost_model_cache)
                                 M *= scale
                                 result = swapper.in_swap(target_img, bgr_fake, M)
                             else:
@@ -573,6 +576,7 @@ def swap_face_many(
                     if target_used_in_any_image and len(valid_source_faces) > 1:
                         source_face_idx += 1
 
+                boost_model_cache.clear()
                 progress_bar_reset(pbar)
                 result_images = [Image.fromarray(cv2.cvtColor(result, cv2.COLOR_BGR2RGB)) for result in results]
 

@@ -38,7 +38,8 @@ def get_restored_face(cropped_face,
                       face_restore_model,
                       face_restore_visibility,
                       codeformer_weight,
-                      interpolation: str = "Bicubic"):
+                      interpolation: str = "Bicubic",
+                      face_restore_model_cache=None):
 
     if interpolation == "Bicubic":
         interpolate = cv2.INTER_CUBIC
@@ -48,6 +49,9 @@ def get_restored_face(cropped_face,
         interpolate = cv2.INTER_NEAREST
     elif interpolation == "Lanczos":
         interpolate = cv2.INTER_LANCZOS4
+
+    if face_restore_model_cache is None:
+        face_restore_model_cache = {}
     
     face_size = 512
     if "1024" in face_restore_model.lower():
@@ -76,11 +80,17 @@ def get_restored_face(cropped_face,
 
         with torch.no_grad():
 
+            model_key = (face_restore_model, device)
+            facerestore_model = face_restore_model_cache.get(model_key)
+
             if ".onnx" in face_restore_model:  # ONNX models
 
-                ort_session = set_ort_session(model_path, providers=providers)
+                if facerestore_model is None:
+                    facerestore_model = set_ort_session(model_path, providers=providers)
+                    face_restore_model_cache[model_key] = facerestore_model
+
+                ort_session = facerestore_model
                 ort_session_inputs = {}
-                facerestore_model = ort_session
 
                 for ort_session_input in ort_session.get_inputs():
                     if ort_session_input.name == "input":
@@ -95,7 +105,7 @@ def get_restored_face(cropped_face,
 
             else:  # PTH models
 
-                if "codeformer" in face_restore_model.lower():
+                if facerestore_model is None and "codeformer" in face_restore_model.lower():
                     codeformer_net = ARCH_REGISTRY.get("CodeFormer")(
                         dim_embd=512,
                         codebook_size=1024,
@@ -106,10 +116,12 @@ def get_restored_face(cropped_face,
                     checkpoint = torch.load(model_path)["params_ema"]
                     codeformer_net.load_state_dict(checkpoint)
                     facerestore_model = codeformer_net.eval()
-                else:
+                    face_restore_model_cache[model_key] = facerestore_model
+                elif facerestore_model is None:
                     sd = comfy.utils.load_torch_file(model_path, safe_load=True)
                     facerestore_model = model_loading.load_state_dict(sd).eval()
                     facerestore_model.to(device)
+                    face_restore_model_cache[model_key] = facerestore_model
 
                 output = facerestore_model(cropped_face_t, w=codeformer_weight)[
                     0] if "codeformer" in face_restore_model.lower() else facerestore_model(cropped_face_t)[0]
