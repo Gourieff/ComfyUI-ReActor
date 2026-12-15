@@ -2,7 +2,7 @@
 
   <img src="https://github.com/Gourieff/Assets/raw/main/sd-webui-reactor/ReActor_logo_NEW_RU.png?raw=true" alt="logo" width="180px"/>
 
-  ![Version](https://img.shields.io/badge/версия_нода-0.7.2_beta4-green?style=for-the-badge&labelColor=darkgreen)
+  ![Version](https://img.shields.io/badge/версия_нода-0.7.2-brightgreen?style=for-the-badge&labelColor=darkgreen)
 
   <a href="https://boosty.to/artgourieff" target="_blank">
     <img src="https://lovemet.ru/img/boosty.jpg" width="108" alt="Поддержать проект на Boosty"/>
@@ -44,14 +44,9 @@
 
 <a name="latestupdate">
 
-## Что нового в последнем обновлении
+## Что нового в последних обновлениях
 
-### 0.7.2 <sub><sup>BETA3</sup></sub>
-
-- **Улучшение `DLSS5 Frame Enhancer`**: добавлена поддержка обработки огромных изображений (свыше 4096px по длинной стороне), добавлен `tqdm` прогресс бар в консоле
-- Скрипт инсталлятора обновлён для лучшей поддержки разных версий Python
-
-### 0.7.2 <sub><sup>BETA1, BETA2</sup></sub>
+### 0.7.2
 
 - **Новый узел  `Cinematic Enhancer`**. Забудьте о пластиковой коже и скучной картинке. Этот узел поможет вдохнуть душу в любое фотореалистичное изображение. Вы можете добавлять разные эффекты (простое и продвинутое зерно, виньетку, размытие, коррекцию цвета, HDR) и применить LUT.<br><u>Требования:</u>
   - Положите LUT-файлы в `models/luts`, небольшую коллекцию можете найти [тут](https://huggingface.co/datasets/Gourieff/ReActor/tree/main/luts)<br>
@@ -59,8 +54,10 @@
 
   *Вдохновлено такими узлами как: Image Apply LUT ([essentials](https://github.com/cubiq/ComfyUI_essentials)), LayerFilter: Film V2 ([LayerStyle](https://github.com/chflame163/ComfyUI_LayerStyle)), Color Correction ([post-processing-nodes](https://github.com/EllangoK/ComfyUI-post-processing-nodes)), HDR Effects ([SuperBeasts](https://github.com/SuperBeastsAI/ComfyUI-SuperBeasts))*
 
+- **Улучшение `DLSS5 Frame Enhancer`**: добавлена поддержка обработки огромных изображений (свыше 4096px по длинной стороне), добавлен `tqdm` прогресс бар в консоле
 - Разделение узлов на подкатегории
-- Улучшения и исправления
+- Скрипт инсталлятора обновлён для лучшей поддержки разных версий Python
+- Прочие улучшения и исправления
 
 ### 0.7.1
 
