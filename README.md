@@ -2,7 +2,7 @@
 
   <img src="https://github.com/Gourieff/Assets/raw/main/sd-webui-reactor/ReActor_logo_NEW_EN.png?raw=true" alt="logo" width="180px"/>
 
-  ![Version](https://img.shields.io/badge/node_version-0.7.2_beta4-green?style=for-the-badge&labelColor=darkgreen)
+  ![Version](https://img.shields.io/badge/node_version-0.7.2-brightgreen?style=for-the-badge&labelColor=darkgreen)
 
   <a href="https://boosty.to/artgourieff" target="_blank">
     <img src="https://lovemet.ru/img/boosty.jpg" width="108" alt="Support Me on Boosty"/>
@@ -44,14 +44,9 @@
 
 <a name="latestupdate">
 
-## What's new in the latest update
+## What's new in the latest updates
 
-### 0.7.2 <sub><sup>BETA3</sup></sub>
-
-- **`DLSS5 Frame Enhancer` improved**: added support for processing huge images (over 4096px on the long side), added `tqdm` progress bar in the console
-- The installer script updated to better support of different Py's versions
-
-### 0.7.2 <sub><sup>BETA1, BETA2</sup></sub>
+### 0.7.2
 
 - **New `Cinematic Enhancer` node**. Forget about plastic skin and boring pictures. This Node can help make any photorealistic image more soulful. You can add different effects (simple or advanced grain, vignette, blur, color correction, HDR) and apply LUT.<br><u>Requirements:</u>
   - Put LUT-files in `models/luts`, you can find some collection [here](https://huggingface.co/datasets/Gourieff/ReActor/tree/main/luts)<br>
@@ -59,8 +54,10 @@
 
   *Inspired by such nodes as: Image Apply LUT ([essentials](https://github.com/cubiq/ComfyUI_essentials)), LayerFilter: Film V2 ([LayerStyle](https://github.com/chflame163/ComfyUI_LayerStyle)), Color Correction ([post-processing-nodes](https://github.com/EllangoK/ComfyUI-post-processing-nodes)), HDR Effects ([SuperBeasts](https://github.com/SuperBeastsAI/ComfyUI-SuperBeasts))*
   
+- **`DLSS5 Frame Enhancer` improved**: added support for processing huge images (over 4096px on the long side), added `tqdm` progress bar in the console
 - Nodes divided into subcategories
-- Fixes and improvements
+- The installer script updated to better support of different Py's versions
+- Different fixes and improvements
 
 ### 0.7.1
 
