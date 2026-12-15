@@ -68,6 +68,7 @@ import scripts.reactor_sfw as sfw
 
 from r_dlssnr.dlss5_node import DLSS5FrameEnhancer
 from r_nodes.cinematic_enhancer import ReActorCinematicEnhancer
+from r_nodes.external_boost import ReActorFaceSwapExtract, ReActorFacePasteBack
 
 
 models_dir = folder_paths.models_dir
@@ -1740,6 +1741,8 @@ NODE_CLASS_MAPPINGS = {
     "ReActorFaceBoost": ReActorFaceBoost,
     "ReActorMaskHelper": MaskHelper,
     "ReActorSetWeight": ReActorWeight,
+    "ReActorFaceSwapExtract": ReActorFaceSwapExtract,
+    "ReActorFacePasteBack": ReActorFacePasteBack,
     # --- Operations with Face Models ---
     "ReActorSaveFaceModel": SaveFaceModel,
     "ReActorLoadFaceModel": LoadFaceModel,
@@ -1764,6 +1767,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ReActorFaceBoost": "ReActor 🌌 Face Booster",
     "ReActorMaskHelper": "ReActor 🌌 Masking Helper",
     "ReActorSetWeight": "ReActor 🌌 Set Face Swap Weight",
+    "ReActorFaceSwapExtract": "ReActor 🌌 Face Swap Extract",
+    "ReActorFacePasteBack": "ReActor 🌌 Face Paste Back",
     # --- Operations with Face Models ---
     "ReActorSaveFaceModel": "Save Face Model 🌌 ReActor",
     "ReActorLoadFaceModel": "Load Face Model 🌌 ReActor",
