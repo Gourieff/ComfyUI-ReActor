@@ -2,7 +2,7 @@
 
   <img src="https://github.com/Gourieff/Assets/raw/main/sd-webui-reactor/ReActor_logo_NEW_RU.png?raw=true" alt="logo" width="180px"/>
 
-  ![Version](https://img.shields.io/badge/версия_нода-0.7.2-brightgreen?style=for-the-badge&labelColor=darkgreen)
+  ![Version](https://img.shields.io/badge/версия_нода-0.7.3_alpha1-lightgreen?style=for-the-badge&labelColor=darkgreen)
 
   <a href="https://boosty.to/artgourieff" target="_blank">
     <img src="https://lovemet.ru/img/boosty.jpg" width="108" alt="Поддержать проект на Boosty"/>
@@ -45,6 +45,11 @@
 <a name="latestupdate">
 
 ## Что нового в последних обновлениях
+
+### 0.7.3 <sub><sup>ALPHA1</sup></sub>
+
+- **Два новых узла: `Face Swap Extract` и `Face Paste Back`**.<br><u>Логика следующая:</u> мы разрывает процесс свапа, вытаскиваем построенное новое лицо (Face Swap Extract) и перед тем, как вставить его на целевое изображение, прогоняем это лицо через любой хороший апскейлер (например, KISR2), бустим за счёт этого детализацию и разрешение, и только после этого производим сам свап на целевом изображении (Face Paste Back). Что это даёт? HD детализацию и точность даже на высоких разрешениях, несмотря на то, что сами модели свапа имеют разрешение всего 128/256px.<br><u>Рабочий процесс:</u> [huggingface.co/datasets/Gourieff/ReActor/blob/main/workflows/ReActor FaceSwap HQ v1.json](https://huggingface.co/datasets/Gourieff/ReActor/blob/main/workflows/ReActor%20FaceSwap%20HQ%20v1.json)
+- Разные исправления и улучшения: [PR#240](https://github.com/Gourieff/ComfyUI-ReActor/pull/240), [PR#256](https://github.com/Gourieff/ComfyUI-ReActor/pull/256), [PR#258](https://github.com/Gourieff/ComfyUI-ReActor/pull/258), [PR#261](https://github.com/Gourieff/ComfyUI-ReActor/pull/261).
 
 ### 0.7.2
 
@@ -274,14 +279,15 @@ Basic workflow [💾](https://github.com/Gourieff/Assets/blob/main/comfyui-react
 
 ## Установка
 
-### Портативная версия <a href="https://github.com/comfyanonymous/ComfyUI">ComfyUI</a> для Windows
+### Для различных версий <a href="https://github.com/Comfy-Org/ComfyUI#installing">Comfy</a>
 
-1. Выберите из двух вариантов:
-   - (ComfyUI Manager) Откройте ComfyUI Manager, нажвите "Install Custom Nodes", введите "ReActor" в поле "Search" и далее нажмите "Install". После того, как ComfyUI завершит установку, перезагрузите сервер.
+1. Выберите из трёх вариантов:
+   - (Comfy CLI) `comfy node install comfyui-reactor`
+   - (ComfyUI Manager) Откройте ComfyUI Manager, нажмите "Install Custom Nodes", введите "ReActor" в поле "Search" и далее нажмите "Install". После того, как ComfyUI завершит установку, перезагрузите сервер.
    - (Вручную) Перейдите в `ComfyUI\custom_nodes`, откройте Консоль и выполните `git clone https://github.com/Gourieff/ComfyUI-ReActor`
-2. Перейдите `ComfyUI\custom_nodes\ComfyUI-ReActor` и запустите `install.bat`, дождитесь окончания установки
-3. Скачайте необходимые модели из Раздела "Модели" ниже
-4. Запустите ComfyUI и найдите ReActor Node внутри меню `ReActor` или через поиск
+2. Перейдите `ComfyUI\custom_nodes\ComfyUI-ReActor` и запустите `install.bat`(Win) или `python install.py` (Linux/MacOS, для Python окружения используемого для вашего Comfy), дождитесь окончания установки.
+3. Скачайте необходимые модели из Раздела "Модели" ниже.
+4. Запустите Comfy и найдите узлы ReActor внутри меню `🌌 ReActor` или через поиск.
 
 ## Модели
 
@@ -292,21 +298,26 @@ Basic workflow [💾](https://github.com/Gourieff/Assets/blob/main/comfyui-react
  - Face restoration models: https://huggingface.co/datasets/Gourieff/ReActor/tree/main/models/facerestore_models скачать любые предпочитаемые в `ComfyUI\models\facerestore_models`
  - Ultralytics model: https://huggingface.co/datasets/Gourieff/ReActor/blob/main/models/detection/bbox/face_yolov8m.pt скачать в `ComfyUI\models\ultralytics\bbox`
  - SAM models: https://huggingface.co/datasets/Gourieff/ReActor/tree/main/models/sams скачать в `ComfyUI\models\sams`
+ - LUT collection: https://huggingface.co/datasets/Gourieff/ReActor/tree/main/luts put into `models\luts`
 
 <a name="usage">
 
 ## Использование
 
-Вы можете найти ноды ReActor внутри меню `ReActor` или через поиск (достаточно ввести "ReActor" в поисковой строке)
+Вы можете найти ноды ReActor внутри меню `🌌 ReActor` или через поиск (достаточно ввести "ReActor" в поисковой строке)
 
-Список нодов:
+Рабочие процессы:<br>https://huggingface.co/datasets/Gourieff/ReActor/tree/main/workflows<br>https://boosty.to/artgourieff?subscriptionLevelId=2362051<br>https://github.com/Gourieff/Assets/tree/main/comfyui-reactor-node/workflows
+
+Список узлов:
 - ••• Основные •••
-  - ReActorFaceSwap (Основной нод)
-  - ReActorFaceSwapOpt (Основной нод с доп. входом Options)
+  - ReActorFaceSwap (Основной узел)
+  - ReActorFaceSwapOpt (Основной узел с доп. входом Options)
   - ReActorOptions (Опции для ReActorFaceSwapOpt)
   - ReActorFaceBoost (Face Booster)
   - ReActorMaskHelper (Masking Helper)
-  - ReActorSetWeight (Задать замены лица)
+  - ReActorSetWeight (Задать вес замены лица)
+  - ReActorFaceSwapExtract (Вытащить сырые данные свапа без вклейки лица)
+  - ReActorFacePasteBack (Сделать свап по сырым данным лица)
 - ••• Работа с моделями лиц •••
   - ReActorSaveFaceModel (Сохранить модель лица)
   - ReActorLoadFaceModel (Загрузить модель лица)

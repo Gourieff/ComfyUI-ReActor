@@ -1,5 +1,5 @@
 app_title = "ReActor Node for ComfyUI"
-version_flag = "v0.7.2"
+version_flag = "v0.7.3-a1"
 
 COLORS = {
     "CYAN": "\033[0;36m",  # CYAN
