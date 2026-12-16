@@ -1767,8 +1767,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ReActorFaceBoost": "ReActor 🌌 Face Booster",
     "ReActorMaskHelper": "ReActor 🌌 Masking Helper",
     "ReActorSetWeight": "ReActor 🌌 Set Face Swap Weight",
-    "ReActorFaceSwapExtract": "ReActor 🌌 Face Swap Extract",
-    "ReActorFacePasteBack": "ReActor 🌌 Face Paste Back",
+    "ReActorFaceSwapExtract": "[BETA] Face Swap Extract 🌌 ReActor",
+    "ReActorFacePasteBack": "[BETA] Face Paste Back 🌌 ReActor",
     # --- Operations with Face Models ---
     "ReActorSaveFaceModel": "Save Face Model 🌌 ReActor",
     "ReActorLoadFaceModel": "Load Face Model 🌌 ReActor",
