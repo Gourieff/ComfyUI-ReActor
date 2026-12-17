@@ -66,9 +66,11 @@ import scripts.r_masking.segs as masking_segs
 
 import scripts.reactor_sfw as sfw
 
+# Nodes:
 from r_dlssnr.dlss5_node import DLSS5FrameEnhancer
 from r_nodes.cinematic_enhancer import ReActorCinematicEnhancer
 from r_nodes.external_boost import ReActorFaceSwapExtract, ReActorFacePasteBack
+from r_nodes.image_loader import ReActorImageLoaderFromPath
 
 
 models_dir = folder_paths.models_dir
@@ -1757,6 +1759,7 @@ NODE_CLASS_MAPPINGS = {
     "ReActorUnload": ReActorUnload,
     "DLSS5FrameEnhancer": DLSS5FrameEnhancer,
     "ReActorCinematicEnhancer": ReActorCinematicEnhancer,
+    "ReActorImageLoaderFromPath": ReActorImageLoaderFromPath,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -1783,4 +1786,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ReActorUnload": "Unload ReActor Models 🌌 ReActor",
     "DLSS5FrameEnhancer": "DLSS5 Frame Enhancer 🌌 ReActor",
     "ReActorCinematicEnhancer": "Cinematic Enhancer 🌌 ReActor",
+    "ReActorImageLoaderFromPath": "Load Image from Path 🌌 ReActor",
 }
