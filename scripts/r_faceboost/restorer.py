@@ -16,6 +16,7 @@ import comfy.model_management as model_management
 from scripts.reactor_logger import logger
 from r_basicsr.utils.registry import ARCH_REGISTRY
 from r_chainner import model_loading
+from reactor_utils import load_local_checkpoint
 from reactor_utils import (
     tensor2img,
     img2tensor,
@@ -113,12 +114,15 @@ def get_restored_face(cropped_face,
                         n_layers=9,
                         connect_list=["32", "64", "128", "256"],
                     ).to(device)
-                    checkpoint = torch.load(model_path)["params_ema"]
+                    checkpoint = load_local_checkpoint(model_path, map_location="cpu")["params_ema"]
                     codeformer_net.load_state_dict(checkpoint)
                     facerestore_model = codeformer_net.eval()
                     face_restore_model_cache[model_key] = facerestore_model
                 elif facerestore_model is None:
-                    sd = comfy.utils.load_torch_file(model_path, safe_load=True)
+                    if model_path.lower().endswith((".safetensors", ".sft")):
+                        sd = comfy.utils.load_torch_file(model_path, safe_load=True)
+                    else:
+                        sd = load_local_checkpoint(model_path, map_location="cpu")
                     facerestore_model = model_loading.load_state_dict(sd).eval()
                     facerestore_model.to(device)
                     face_restore_model_cache[model_key] = facerestore_model

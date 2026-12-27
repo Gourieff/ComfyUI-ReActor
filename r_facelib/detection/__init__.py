@@ -5,6 +5,7 @@ from copy import deepcopy
 import pathlib
 
 from r_facelib.utils import load_file_from_url
+from r_facelib.utils import load_local_checkpoint
 from r_facelib.utils import download_pretrained_models
 from r_facelib.detection.yolov5face.models.common import Conv
 
@@ -34,7 +35,7 @@ def init_retinaface_model(model_name, half=False, device='cuda'):
         raise NotImplementedError(f'{model_name} is not implemented.')
 
     model_path = load_file_from_url(url=model_url, model_dir='../../models/facedetection', progress=True, file_name=None)
-    load_net = torch.load(model_path, map_location=lambda storage, loc: storage)
+    load_net = load_local_checkpoint(model_path, map_location=lambda storage, loc: storage)
     # remove unnecessary 'module.'
     for k, v in deepcopy(load_net).items():
         if k.startswith('module.'):
@@ -59,7 +60,7 @@ def init_yolov5face_model(model_name, device='cuda'):
         raise NotImplementedError(f'{model_name} is not implemented.')
     
     model_path = load_file_from_url(url=model_url, model_dir='../../models/facedetection', progress=True, file_name=None)
-    load_net = torch.load(model_path, map_location=lambda storage, loc: storage)
+    load_net = load_local_checkpoint(model_path, map_location=lambda storage, loc: storage)
     model.detector.load_state_dict(load_net, strict=True)
     model.detector.eval()
     model.detector = model.detector.to(device).float()

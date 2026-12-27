@@ -17,6 +17,14 @@ from typing import Any
 import folder_paths
 from comfy.utils import ProgressBar
 
+def load_local_checkpoint(path, map_location="cpu"):
+    """Load local ReActor model archives (including pre-zip .pth files)."""
+    import inspect
+    kwargs = {} if map_location is None else {"map_location": map_location}
+    if "weights_only" in inspect.signature(torch.load).parameters:
+        kwargs["weights_only"] = False
+    return torch.load(path, **kwargs)
+
 ORT_SESSION = None
 
 def tensor_to_pil(img_tensor, batch_index=0):

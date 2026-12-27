@@ -27,6 +27,7 @@ import folder_paths
 
 import scripts.reactor_version
 from r_chainner import model_loading
+from reactor_utils import load_local_checkpoint
 from scripts.reactor_faceswap import (
     FaceSwapScript,
     get_models,
@@ -64,19 +65,15 @@ import scripts.r_masking.subcore as subcore
 import scripts.r_masking.core as core
 import scripts.r_masking.segs as masking_segs
 
-import scripts.reactor_sfw as sfw
-
 # Nodes:
 from r_dlssnr.dlss5_node import DLSS5FrameEnhancer
 from r_nodes.cinematic_enhancer import ReActorCinematicEnhancer
 from r_nodes.external_boost import ReActorFaceSwapExtract, ReActorFacePasteBack
 from r_nodes.image_loader import ReActorImageLoaderFromPath
 
-
 models_dir = folder_paths.models_dir
 REACTOR_MODELS_PATH = os.path.join(models_dir, "reactor")
 FACE_MODELS_PATH = os.path.join(REACTOR_MODELS_PATH, "faces")
-NSFWDET_MODEL_PATH = os.path.join(models_dir, "nsfw_detector","vit-base-nsfw-detector")
 
 if not os.path.exists(REACTOR_MODELS_PATH):
     os.makedirs(REACTOR_MODELS_PATH)
@@ -146,7 +143,6 @@ def get_model_names(get_models):
 def model_names():
     models = get_models()
     return {os.path.basename(x): x for x in models}
-
 
 class reactor:
     @classmethod
@@ -251,7 +247,7 @@ class reactor:
                     n_layers=9,
                     connect_list=["32", "64", "128", "256"],
                 ).to(device)
-                checkpoint = torch.load(model_path)["params_ema"]
+                checkpoint = load_local_checkpoint(model_path, map_location="cpu")["params_ema"]
                 codeformer_net.load_state_dict(checkpoint)
                 facerestore_model = codeformer_net.eval()
 
@@ -263,7 +259,10 @@ class reactor:
 
             else:
 
-                sd = comfy.utils.load_torch_file(model_path, safe_load=True)
+                if model_path.lower().endswith((".safetensors", ".sft")):
+                    sd = comfy.utils.load_torch_file(model_path, safe_load=True)
+                else:
+                    sd = load_local_checkpoint(model_path, map_location="cpu")
                 facerestore_model = model_loading.load_state_dict(sd).eval()
                 facerestore_model.to(device)
 
@@ -420,7 +419,6 @@ class reactor:
         
         return result
 
-
     def execute(self, enabled, input_image, swap_model, detect_gender_source, detect_gender_input, source_faces_index, input_faces_index, console_log_level, face_restore_model,face_restore_visibility, codeformer_weight, facedetection, source_image=None, face_model=None, faces_order=None, face_boost=None):
 
         device = model_management.get_torch_device()
@@ -456,24 +454,6 @@ class reactor:
 
         script = FaceSwapScript()
         pil_images = batch_tensor_to_pil(input_image)
-
-        # NSFW checker
-        logger.status("Checking for any unsafe content...")
-        pbar = progress_bar(len(pil_images))
-        pil_images_sfw = []
-        for img in pil_images:
-            if state.interrupted or model_management.processing_interrupted():
-                logger.status("Interrupted by User")
-                break
-            img_byte_arr = io.BytesIO()
-            img.save(img_byte_arr, format='PNG')
-            img_byte_arr = img_byte_arr.getvalue()
-            if not sfw.nsfw_image(img_byte_arr, NSFWDET_MODEL_PATH):
-                pil_images_sfw.append(img)
-            pbar.update(1)
-        pil_images = pil_images_sfw
-        # # #
-        progress_bar_reset(pbar)
 
         if len(pil_images) > 0:
 
@@ -525,7 +505,6 @@ class reactor:
             original_image = result
 
         return (result,face_model_to_provide,original_image)
-
 
 class ReActorPlusOpt:
     @classmethod
@@ -593,7 +572,6 @@ class ReActorPlusOpt:
 
         return result
 
-
 class LoadFaceModel:
     @classmethod
     def INPUT_TYPES(s):
@@ -618,7 +596,6 @@ class LoadFaceModel:
         else:
             out = None
         return (out,face_model)
-
 
 class ReActorWeight:
     @classmethod
@@ -718,7 +695,6 @@ class ReActorWeight:
                 logger.error(no_face_msg)
 
         return (input_image,blended_face)
-
 
 class BuildFaceModel:
     def __init__(self):
@@ -850,7 +826,6 @@ class BuildFaceModel:
             logger.error("Please provide `images` or `face_models`")
         return (blended_face,)
 
-
 class SaveFaceModel:
     def __init__(self):
         self.output_dir = FACE_MODELS_PATH
@@ -899,7 +874,6 @@ class SaveFaceModel:
             logger.error("Please provide `face_model` or `image`")
         return face_model_name
 
-
 class RestoreFace:
     @classmethod
     def INPUT_TYPES(s):
@@ -922,7 +896,6 @@ class RestoreFace:
             self, image, model, visibility, codeformer_weight, facedetection
         )
         return (result,)
-
 
 class RestoreFaceAdvanced:
     @classmethod
@@ -988,7 +961,7 @@ class RestoreFaceAdvanced:
                     n_layers=9,
                     connect_list=["32", "64", "128", "256"],
                 ).to(device)
-                checkpoint = torch.load(model_path)["params_ema"]
+                checkpoint = load_local_checkpoint(model_path, map_location="cpu")["params_ema"]
                 codeformer_net.load_state_dict(checkpoint)
                 facerestore_model = codeformer_net.eval()
 
@@ -1000,7 +973,10 @@ class RestoreFaceAdvanced:
 
             else:
 
-                sd = comfy.utils.load_torch_file(model_path, safe_load=True)
+                if model_path.lower().endswith((".safetensors", ".sft")):
+                    sd = comfy.utils.load_torch_file(model_path, safe_load=True)
+                else:
+                    sd = load_local_checkpoint(model_path, map_location="cpu")
                 facerestore_model = model_loading.load_state_dict(sd).eval()
                 facerestore_model.to(device)
 
@@ -1189,7 +1165,6 @@ class RestoreFaceAdvanced:
             progress_bar_reset(pbar)
 
         return (result,)
-
 
 class MaskHelper:
     def __init__(self):
@@ -1521,7 +1496,6 @@ class MaskHelper:
                 image = -F.max_pool2d(-image, kernel_size=3, stride=1, padding=1)
         return image.squeeze(1)
 
-
 class ImageDublicator:
     @classmethod
     def INPUT_TYPES(s):
@@ -1542,7 +1516,6 @@ class ImageDublicator:
         images = [image for i in range(count)]
         return (images,)
 
-
 class ImageRGBA2RGB:
     @classmethod
     def INPUT_TYPES(s):
@@ -1559,7 +1532,6 @@ class ImageRGBA2RGB:
     def execute(self, image):
         out = rgba2rgb_tensor(image)
         return (out,)
-
 
 class MakeFaceModelBatch:
     @classmethod
@@ -1594,7 +1566,6 @@ class MakeFaceModelBatch:
         else:
             logger.error("Please provide at least 1 `face_model`")
             return (None,)
-
 
 class ReActorOptions:
     @classmethod
@@ -1633,7 +1604,6 @@ class ReActorOptions:
         }
         return (options, )
 
-
 class ReActorFaceBoost:
     @classmethod
     def INPUT_TYPES(s):
@@ -1663,7 +1633,6 @@ class ReActorFaceBoost:
         }
         return (face_boost, )
 
-
 class ReActorUnload:
     @classmethod
     def INPUT_TYPES(s):
@@ -1680,7 +1649,6 @@ class ReActorUnload:
     def execute(self, trigger):
         unload_all_models()
         return (trigger,)
-
 
 class ReActorFaceSimilarity:
     @classmethod
@@ -1733,7 +1701,6 @@ class ReActorFaceSimilarity:
         sim_text = f"{sim_float * 100:.2f}%"
 
         return (sim_float, sim_text)
-
 
 NODE_CLASS_MAPPINGS = {
     # --- MAIN NODES ---
