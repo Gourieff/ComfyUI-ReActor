@@ -4,3 +4,4 @@ __pycache__/
 example
 input
 *.dll
+# cleanup
